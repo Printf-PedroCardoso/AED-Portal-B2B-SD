@@ -1,0 +1,137 @@
+id,secao,escopo,prioridade,peso,componente_aws,artefato_terraform,artefato_poc,teste
+RF-01,5,LOCAL,M,3,RDS PostgreSQL / Secrets Manager,"modules/rds, modules/secrets",services/usuarios-service,test_RF_01_empresa_cnpj
+RF-02.1,5,LOCAL,M,3,RDS PostgreSQL / Secrets Manager,"modules/rds, modules/secrets",services/usuarios-service,test_RF_02_1_usuario_hash_auth
+RF-02.2,5,LOCAL,M,3,IAM / App RBAC,modules/security,services/usuarios-service,test_RF_02_2_rbac_perfil
+RF-03,5,LOCAL,M,2,RDS PostgreSQL,modules/rds,services/produtos-service,test_RF_03_catalogo_produtos
+RF-04,5,LOCAL,M,3,RDS PostgreSQL / Redpanda,"modules/rds, modules/compute_app",services/fornecimentos-service,test_RF_04_fornecimento_estoque
+RF-05.1,5,LOCAL,M,2,RDS PostgreSQL / Redpanda,"modules/rds, modules/compute_app",services/demanda-service,test_RF_05_1_demanda_pontual
+RF-05.2,5,REDUZIDO,S,2,RDS PostgreSQL / Redpanda,"modules/rds, modules/compute_app",services/demanda-service,test_RF_05_2_demanda_recorrente
+RF-06,5,REDUZIDO,M,3,EC2 App / Redpanda,modules/compute_app,services/mercado-service,test_RF_06_matching_engine
+RF-07,5,REDUZIDO,M,2,EC2 App / Redpanda,modules/compute_app,services/mercado-service,test_RF_07_modo_negociacao
+RF-08,5,LOCAL,M,3,RDS PostgreSQL / Redpanda,"modules/rds, modules/compute_app",services/negociacao-service,test_RF_08_leilao_lances_vencedor
+RF-09,5,LOCAL,M,3,RDS PostgreSQL / Redpanda,"modules/rds, modules/compute_app",services/pedidos-service,test_RF_09_gerar_pedido_idempotente
+RF-10,5,LOCAL,M,2,RDS PostgreSQL / Redpanda,"modules/rds, modules/compute_app",services/pedidos-service,test_RF_10_historico_ciclo_vida_pedido
+RF-11.1,5,LOCAL,M,2,RDS PostgreSQL / Redpanda,"modules/rds, modules/compute_app",services/logistica-service,test_RF_11_1_solicitar_frete
+RF-11.2,5,LOCAL,M,2,RDS PostgreSQL / Redpanda,"modules/rds, modules/compute_app",services/transportadoras-service,test_RF_11_2_cotacoes_transportadoras
+RF-12,5,LOCAL,M,2,RDS PostgreSQL / Redpanda,"modules/rds, modules/compute_app",services/logistica-service,test_RF_12_selecionar_frete
+RF-13,5,REDUZIDO,S,2,EC2 App Nginx / ALB,"modules/alb, modules/compute_app",frontends/,test_RF_13_interfaces_web_dominios
+RF-14,5,LOCAL,M,3,Redpanda / EC2 Msg,modules/compute_msg,services/common/events.py,test_RF_14_publicar_eventos_negocio
+RF-15,5,LOCAL,M,3,ALB / CloudWatch Logs,"modules/alb, modules/observability",gateway/nginx.conf,test_RF_15_correlation_id_rastreio
+RF-16,5,LOCAL,M,2,EC2 App FastAPI,modules/compute_app,services/*/main.py,test_RF_16_openapi_swagger_docs
+RF-17,5,LOCAL,M,3,ALB Target Group / Route 53,"modules/alb, modules/compute_app",services/*/main.py,test_RF_17_health_check_status_up
+RF-18,5,LOCAL,M,3,End-to-End Pipeline AWS,envs/prod,scripts/test_e2e_flow.py,test_RF_18_fluxo_principal_ponta_a_ponta
+RFI-01,6.1,REDUZIDO,M,3,ALB / Route 53,modules/alb,gateway/nginx.conf,test_RFI_01_endereco_unico_borda
+RFI-02,6.1,REDUZIDO,M,3,ALB Target Group Round-Robin,modules/alb,gateway/nginx.conf,test_RFI_02_balanceamento_app1_app2
+RFI-03,6.1,REDUZIDO,M,3,ALB Target Health Detection,modules/alb,scripts/test_failover_app.sh,test_RFI_03_retirada_instancia_falha
+RFI-04,6.1,LOCAL,M,3,ALB Listener Rules / Nginx,"modules/alb, modules/compute_app",gateway/nginx.conf,test_RFI_04_roteamento_prefixos_api
+RFI-05,6.1,LOCAL,M,2,Nginx / ALB,"modules/alb, modules/compute_app",gateway/nginx.conf,test_RFI_05_publicacao_subcaminhos_front
+RFI-06,6.1,LOCAL,M,3,Redpanda Kafka API,modules/compute_msg,docker-compose.yml,test_RFI_06_mensageria_kafka_compativel
+RFI-07,6.1,REDUZIDO,M,3,Redpanda 3 Brokers Multi-AZ,"modules/compute_app, modules/compute_msg",docker-compose.yml,test_RFI_07_eventos_replicados_rf3_isr3
+RFI-08,6.1,LOCAL,M,3,RDS PostgreSQL Multi-AZ,modules/rds,services/common/db.py,test_RFI_08_postgres_acesso_ambas_apps
+RFI-08.1,6.1,REDUZIDO,M,3,RDS PostgreSQL Multi-AZ Sync,modules/rds,docker-compose.yml,test_RFI_08_1_postgres_streaming_sincrono
+RFI-08.2,6.1,REDUZIDO,M,3,RDS Multi-AZ Failover Auto,modules/rds,scripts/promote_replica.sh,test_RFI_08_2_promover_replica_failover
+RFI-09.1,6.1,LOCAL,M,2,AWS Secrets Manager,modules/secrets,docker-compose.yml,test_RFI_09_1_segregar_portal_admin
+RFI-09.2,6.1,LOCAL,M,2,PostgreSQL Grants / Migrations,"modules/rds, modules/secrets",services/common/db_roles.sql,test_RFI_09_2_segregar_portal_ddl
+RFI-09.3,6.1,LOCAL,M,3,PostgreSQL Schema Isolation,"modules/rds, modules/secrets",services/common/db_roles.sql,test_RFI_09_3_credenciais_dml_isoladas
+RFI-10,6.1,LOCAL,M,3,Docker Engine on EC2,modules/compute_app,docker-compose.yml,test_RFI_10_componentes_em_containers
+RFI-11,6.1,REDUZIDO,S,2,User Data / Deploy Script,scripts/user_data_app.sh,scripts/deploy.sh,test_RFI_11_deploy_automatizado
+RFI-12,6.1,LOCAL,M,2,Automated Test Suite,README.md,"Makefile, tests/",test_RFI_12_verificacao_automatizada
+RFI-13.1,6.1,LOCAL,S,1,SSM Port Forwarding PgAdmin,modules/security,docker-compose.yml,test_RFI_13_1_pgadmin_disponivel
+RFI-13.2,6.1,LOCAL,S,1,SSM Port Forwarding Kafka UI,modules/security,docker-compose.yml,test_RFI_13_2_kafka_ui_disponivel
+RFI-14,6.1,LOCAL,M,2,AWS Secrets / SSM Parameter,modules/secrets,.env.example,test_RFI_14_configuracoes_fora_do_codigo
+RFI-15,6.1,REDUZIDO,S,2,Rolling Update Script,scripts/user_data_app.sh,scripts/rolling_update.sh,test_RFI_15_rolling_update_sem_downtime
+RFI-16,6.1,LOCAL,M,2,Docker Restart Unless-Stopped,modules/compute_app,docker-compose.yml,test_RFI_16_reiniciar_containers_auto
+INF-01,6.2,SOMENTE-AWS,M,3,"AWS VPC, Subnets, IGW, NAT GW",modules/network,N/A (SOMENTE-AWS),test_INF_01_vpc_subnets_multi_az
+INF-02,6.2,SOMENTE-AWS,M,3,AWS Security Groups,modules/security,N/A (SOMENTE-AWS),test_INF_02_security_groups_regras
+INF-03,6.2,SOMENTE-AWS,M,3,AWS Application Load Balancer,modules/alb,N/A (SOMENTE-AWS),test_INF_03_alb_health_https_route53
+INF-04,6.2,SOMENTE-AWS,M,3,AWS EC2 t3.large App,modules/compute_app,N/A (SOMENTE-AWS),test_INF_04_ec2_app_multi_az
+INF-05,6.2,SOMENTE-AWS,M,3,AWS EC2 t3.large Msg,modules/compute_msg,N/A (SOMENTE-AWS),test_INF_05_ec2_msg_redpanda
+INF-06,6.2,SOMENTE-AWS,M,3,AWS RDS PostgreSQL 16 Multi-AZ,modules/rds,N/A (SOMENTE-AWS),test_INF_06_rds_postgres_multi_az
+INF-07,6.2,SOMENTE-AWS,M,3,AWS Systems Manager (SSM),modules/security,N/A (SOMENTE-AWS),test_INF_07_acesso_exclusivo_ssm
+INF-08,6.2,SOMENTE-AWS,M,2,AWS IAM Least Privilege,modules/security,N/A (SOMENTE-AWS),test_INF_08_iam_menor_privilegio
+INF-09,6.2,SOMENTE-AWS,S,2,Amazon ECR Repositories,modules/ecr,N/A (SOMENTE-AWS),test_INF_09_ecr_immutable_scan
+INF-10,6.2,SOMENTE-AWS,S,1,AWS Budgets Alert,modules/budgets,N/A (SOMENTE-AWS),test_INF_10_budgets_alerta_80_pct
+INF-11,6.2,SOMENTE-AWS,M,2,Terraform Envs & S3 Backend,envs/*,N/A (SOMENTE-AWS),test_INF_11_terraform_parametrizado_envs
+INF-12,6.2,SOMENTE-AWS,M,2,EC2 User Data Cloud-Init,scripts/user_data_*.sh,N/A (SOMENTE-AWS),test_INF_12_user_data_bootstrap
+SW-01,7,LOCAL,M,2,Docker Multi-stage non-root,modules/ecr,services/*/Dockerfile,test_SW_01_dockerfile_multistage_non_root
+SW-02,7,LOCAL,M,2,Docker Compose Modular,modules/compute_app,docker-compose.yml,test_SW_02_docker_compose_modular
+SW-03,7,LOCAL,M,2,AWS Secrets Manager,modules/secrets,.env.example,test_SW_03_env_example_sem_segredos
+SW-04,7,LOCAL,M,2,EC2 Private Network Bind,modules/compute_app,services/*/main.py,test_SW_04_bind_porta_oficial
+SW-05,7,LOCAL,M,1,Docker Restart Policy,modules/compute_app,docker-compose.yml,test_SW_05_restart_unless_stopped
+SW-06,7,LOCAL,M,2,PostgreSQL Migrations (Alembic),modules/rds,services/*/migrations/,test_SW_06_migracoes_banco_versionadas
+SW-07,7,LOCAL,M,2,CloudWatch Logs JSON Format,modules/observability,services/common/logger.py,test_SW_07_logs_json_stdout
+SW-08,7,REDUZIDO,S,1,Nginx Alpine Static Host,modules/compute_app,frontends/*/Dockerfile,test_SW_08_frontends_react_vite_nginx
+RNF-01,8,SOMENTE-AWS,S,2,AWS Multi-AZ SLA 99.5%,envs/prod,N/A (SOMENTE-AWS),test_RNF_01_disponibilidade_mensal
+RNF-02,8,REDUZIDO,M,3,ALB Target Health Detection,modules/alb,gateway/nginx.conf,test_RNF_02_tempo_deteccao_instancia_falha
+RNF-03,8,REDUZIDO,M,3,ALB Automatic Target Drain,modules/alb,scripts/test_failover_app.sh,test_RNF_03_tempo_failover_sem_5xx
+RNF-04,8,REDUZIDO,M,3,AWS Resilient Architecture,"modules/alb, modules/rds, modules/compute_msg",scripts/test_chaos.sh,test_RNF_04_falhas_toleradas_individuais
+RNF-05,8,REDUZIDO,M,3,ALB Deep Health Check /ready,modules/alb,"gateway/nginx.conf, services/*/main.py",test_RNF_05_health_check_profundo
+RNF-06,8,REDUZIDO,M,2,AWS ALB / EC2 Performance,modules/compute_app,tests/perf_k6.js,test_RNF_06_latencia_leitura_p95
+RNF-07,8,REDUZIDO,S,2,AWS ALB / RDS Performance,modules/rds,tests/perf_k6.js,test_RNF_07_latencia_escrita_p95
+RNF-08,8,LOCAL,M,2,Redpanda Messaging Speed,modules/compute_msg,tests/test_event_latency.py,test_RNF_08_propagacao_evento_latencia
+RNF-09,8,REDUZIDO,M,2,AWS ALB Error Rate Monitor,modules/observability,tests/perf_k6.js,test_RNF_09_taxa_erro_5xx_sob_carga
+RNF-10,8,LOCAL,S,2,PostgreSQL Max Pool Size,modules/rds,services/common/db.py,test_RNF_10_pool_conexoes_postgres
+RNF-11,8,LOCAL,S,1,Nginx / Redpanda Payload Limit,modules/alb,gateway/nginx.conf,test_RNF_11_limite_tamanho_payload
+RNF-12,8,LOCAL,M,2,Stateless Containers,modules/compute_app,services/common/auth.py,test_RNF_12_servicos_stateless_tokens
+RNF-13,8,LOCAL,M,2,Redpanda Consumer Groups,modules/compute_msg,services/common/consumer.py,test_RNF_13_consumidores_em_grupo
+RNF-14,8,REDUZIDO,S,1,Terraform Scale Param,modules/compute_app,docker-compose.yml,test_RNF_14_adicionar_instancia_config
+RNF-15,8,LOCAL,C,1,EC2 Ephemeral Disks,modules/compute_app,docker-compose.yml,test_RNF_15_sem_gravacao_disco_local
+RNF-16,8,REDUZIDO,M,2,AWS ACM TLS 1.2+ / HTTP 301,modules/alb,gateway/nginx.conf,test_RNF_16_tls_endereco_unico_301
+RNF-17,8,LOCAL,M,3,FastAPI JWT Auth,modules/secrets,services/common/auth.py,test_RNF_17_jwt_expiracao_auth
+RNF-18,8,LOCAL,M,3,FastAPI RBAC Middleware,modules/security,services/common/auth.py,test_RNF_18_rbac_autorizacao_papeis
+RNF-19,8,SOMENTE-AWS,M,2,AWS Secrets Manager Integration,modules/secrets,N/A (SOMENTE-AWS),test_RNF_19_gestao_central_segredos
+RNF-20,8,REDUZIDO,S,2,PostgreSQL SSL & Kafka SASL,"modules/rds, modules/compute_msg",services/common/db.py,test_RNF_20_criptografia_transito_tls
+RNF-21,8,LOCAL,M,3,AWS SSM Port Forwarding,modules/security,docker-compose.yml,test_RNF_21_ferramentas_admin_localhost
+RNF-22,8,SOMENTE-AWS,S,1,AWS WAF Web ACL on ALB,"modules/observability, modules/alb",N/A (SOMENTE-AWS),test_RNF_22_aws_waf_regras
+RNF-23,8,LOCAL,S,2,Nginx limit_req Rate Limiting,modules/alb,gateway/nginx.conf,test_RNF_23_rate_limiting_429
+RNF-24,8,REDUZIDO,S,2,PostgreSQL Immutable Audit Log,modules/rds,services/common/audit.py,test_RNF_24_trilha_auditoria_imutavel
+RNF-25,8,SOMENTE-AWS,S,1,AWS Secrets Manager Rotation,modules/secrets,N/A (SOMENTE-AWS),test_RNF_25_rotacao_credenciais_rds
+RNF-26,8,REDUZIDO,S,2,ECR Scan / Trivy Scan,modules/ecr,scripts/run_security_scan.sh,test_RNF_26_analise_vulnerabilidades
+RNF-27,8,REDUZIDO,S,2,LGPD Endpoint & Log Sanitizer,modules/observability,services/usuarios-service/main.py,test_RNF_27_conformidade_lgpd
+RNF-28,8,LOCAL,S,1,Pinned Image Tags in Compose,modules/ecr,docker-compose.yml,test_RNF_28_versao_fixa_sem_latest
+RNF-29,8,REDUZIDO,M,3,CloudWatch Logs / Loki,modules/observability,docker-compose.yml,test_RNF_29_logs_centralizados_correlation
+RNF-30,8,REDUZIDO,S,2,CloudWatch Agent / Grafana,modules/observability,docker-compose.yml,test_RNF_30_metricas_sistema_dashboards
+RNF-31,8,LOCAL,M,2,Prometheus Client /metrics,modules/observability,services/*/main.py,test_RNF_31_metricas_servico_prometheus
+RNF-32,8,REDUZIDO,S,2,AWS X-Ray / OpenTelemetry,modules/observability,services/common/tracing.py,test_RNF_32_tracing_distribuido_otel
+RNF-33,8,REDUZIDO,S,2,CloudWatch Alarm Kafka Lag,modules/observability,tests/test_monitoring.py,test_RNF_33_consumer_lag_alerta
+RNF-34,8,REDUZIDO,S,1,RDS Metrics / postgres_exporter,modules/observability,docker-compose.yml,test_RNF_34_postgres_metricas_conexoes
+RNF-35,8,REDUZIDO,S,2,CloudWatch Alarm / Alertmanager,modules/observability,docker-compose.yml,test_RNF_35_alertas_automaticos_falha
+RNF-36,8,SOMENTE-AWS,S,1,CloudWatch Logs Retention KMS,modules/observability,N/A (SOMENTE-AWS),test_RNF_36_retencao_logs_30_dias
+RNF-37,8,SOMENTE-AWS,M,2,Terraform DR Rebuild RTO,01-arquitetura-aws.md,N/A (SOMENTE-AWS),test_RNF_37_rto_recuperacao_60m
+RNF-38,8,SOMENTE-AWS,M,2,RDS Point-in-time Recovery,modules/rds,N/A (SOMENTE-AWS),test_RNF_38_rpo_5m_pitr
+RNF-39,8,SOMENTE-AWS,M,2,RDS Automated Daily Snapshots,modules/rds,N/A (SOMENTE-AWS),test_RNF_39_retencao_backups_7_dias
+RNF-40,8,REDUZIDO,M,3,PostgreSQL Backup & Restore,modules/rds,scripts/backup_restore_test.sh,test_RNF_40_teste_restauracao_banco
+RNF-41,8,SOMENTE-AWS,S,1,Runbook de DR Documentado,01-arquitetura-aws.md,N/A (SOMENTE-AWS),test_RNF_41_runbook_recuperacao_dr
+RNF-42,8,REDUZIDO,M,3,Redpanda acks=all min.isr=2,modules/compute_msg,services/common/events.py,test_RNF_42_durabilidade_eventos_acks_all
+RNF-43,8,LOCAL,S,1,Redpanda Topic Retention 7d,modules/compute_msg,scripts/init_topics.sh,test_RNF_43_retencao_topicos_7_dias
+CT-A01,9.1,LOCAL,M,2,API Version Prefix /api/v1,modules/alb,services/*/main.py,test_CT_A01_versionamento_api_v1
+CT-A02,9.1,LOCAL,M,1,HTTP Uniform Status Codes,modules/alb,services/*/main.py,test_CT_A02_codigos_status_http
+CT-A03,9.1,LOCAL,M,2,RFC 7807 Problem Details,modules/alb,services/common/errors.py,test_CT_A03_padrao_erro_rfc7807
+CT-A04,9.1,LOCAL,M,2,Pydantic Input Validation,modules/alb,services/*/schemas.py,test_CT_A04_validacao_payload_escrita
+CT-A05,9.1,LOCAL,S,2,Pagination & Sorting Query,modules/alb,services/*/main.py,test_CT_A05_paginacao_filtros_ordenacao
+CT-A06,9.1,LOCAL,M,3,Idempotency-Key Header Storage,modules/rds,services/common/idempotency.py,test_CT_A06_idempotencia_rotas_criticas
+CT-A07,9.1,LOCAL,S,1,ALB / Nginx Timeouts 30s/5s,modules/alb,gateway/nginx.conf,test_CT_A07_timeouts_comunicacao
+CT-A08,9.1,REDUZIDO,C,1,OpenAPI Diff Compatibility,modules/ecr,scripts/test_openapi_diff.py,test_CT_A08_compatibilidade_retroativa_api
+CT-E01,9.2,LOCAL,M,3,Redpanda Standard Envelope,modules/compute_msg,services/common/events.py,test_CT_E01_envelope_padrao_json_schema
+CT-E02,9.2,LOCAL,M,2,Kafka Message Key AggregateId,modules/compute_msg,services/common/events.py,test_CT_E02_chave_particao_aggregate_id
+CT-E03,9.2,LOCAL,S,2,Kafka Partition Strict Order,modules/compute_msg,services/common/events.py,test_CT_E03_ordem_estrita_por_chave
+CT-E04,9.2,LOCAL,M,3,Processed Events Idempotency,modules/rds,services/common/consumer.py,test_CT_E04_consumidor_idempotente
+CT-E05,9.2,LOCAL,M,2,"Retry Backoff (1s, 2s, 4s)",modules/compute_msg,services/common/consumer.py,test_CT_E05_politica_retry_exponencial
+CT-E06,9.2,LOCAL,M,2,Dead Letter Topic (.dlt),modules/compute_msg,services/common/consumer.py,test_CT_E06_dead_letter_topic_dlt
+CT-E07,9.2,REDUZIDO,S,2,Redpanda Schema Registry,modules/compute_msg,scripts/register_schemas.py,test_CT_E07_schema_registry_backward
+CT-E08,9.2,LOCAL,S,1,Contracts Documentation,01-arquitetura-aws.md,services/common/CONTRACTS.md,test_CT_E08_catalogo_propriedade_contratos
+CT-E09,9.2,REDUZIDO,M,3,Redpanda 15 Business Topics,modules/compute_msg,scripts/init_topics.sh,test_CT_E09_criacao_15_topicos_negocio
+CA-01,12,REDUZIDO,M,3,ALB Health Check Across AZs,modules/alb,scripts/test_ca_01.py,test_CA_01_saude_18_pares_servico_instancia
+CA-02,12,REDUZIDO,M,3,ALB Frontends Static Path,modules/alb,tests/test_ca_suite.py,test_CA_02_acesso_7_frontends
+CA-03,12,REDUZIDO,M,3,ALB Multi-AZ Failover,"modules/alb, modules/compute_app",scripts/test_failover_app.sh,test_CA_03_resiliencia_queda_vm_app
+CA-04,12,REDUZIDO,M,3,Redpanda Cluster Quorum 3 Nodes,modules/compute_msg,scripts/test_chaos_redpanda.sh,test_CA_04_resiliencia_queda_broker
+CA-05,12,REDUZIDO,M,3,Redpanda RF=3 ISR=3,modules/compute_msg,scripts/init_topics.sh,test_CA_05_topicos_replicacao_valida
+CA-06,12,REDUZIDO,M,3,RDS Multi-AZ PITR / Backup,modules/rds,scripts/backup_restore_test.sh,test_CA_06_restauracao_banco_sucesso
+CA-07,12,LOCAL,M,3,Git / Gitleaks Scan,modules/secrets,scripts/run_gitleaks.sh,test_CA_07_nenhuma_credencial_versionada
+CA-08,12,REDUZIDO,M,3,Security Groups / SSM Only,modules/security,tests/test_ca_suite.py,test_CA_08_admin_tools_fechadas_externo
+CA-09,12,LOCAL,M,3,CloudWatch Logs / Correlation ID,modules/observability,tests/test_ca_suite.py,test_CA_09_logs_correlacionados_servicos
+CA-10,12,LOCAL,M,3,PostgreSQL Processed Events Table,modules/rds,tests/test_ca_suite.py,test_CA_10_eventos_duplicados_sem_efeito
+CA-11,12,REDUZIDO,M,3,ALB / RDS Performance Limits,"modules/compute_app, modules/rds",tests/perf_k6.js,test_CA_11_limites_desempenho_atendidos
+CA-12,12,REDUZIDO,M,3,WAF / ACM TLS / JWT RBAC,"modules/alb, modules/security",tests/test_ca_suite.py,test_CA_12_testes_seguranca_aprovados
+CA-13,12,REDUZIDO,M,3,Deploy / Rollback Automation,scripts/user_data_app.sh,scripts/rolling_update.sh,test_CA_13_deploy_rollback_repetiveis
+CA-14,12,REDUZIDO,M,3,RDS Multi-AZ Failover 60s,modules/rds,scripts/promote_replica.sh,test_CA_14_queda_primario_sem_perda_dados
