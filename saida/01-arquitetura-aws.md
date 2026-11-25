@@ -113,8 +113,8 @@ flowchart TB
   EC2_APP2 <-->|Raft / Kafka 19092| EC2_MSG
 
   %% Conexão ao Banco de Dados
-  EC2_APP1 -->|Porta 5432 (TLS)| RDS_PRI
-  EC2_APP2 -->|Porta 5432 (TLS)| RDS_PRI
+  EC2_APP1 -->|Porta 5432 - TLS| RDS_PRI
+  EC2_APP2 -->|Porta 5432 - TLS| RDS_PRI
   RDS_PRI -.->|Replicação Síncrona Multi-AZ| RDS_STB
 
   %% Integrações de Gestão e Segurança
