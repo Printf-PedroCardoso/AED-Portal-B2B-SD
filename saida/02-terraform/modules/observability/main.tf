@@ -2,12 +2,51 @@
 # Módulo de Observabilidade e Monitoramento - RNF-22, RNF-33, RNF-35, RNF-36
 # ==============================================================================
 
+data "aws_caller_identity" "current" {}
+data "aws_region" "current" {}
+
 # Chave KMS para criptografia em repouso dos logs (RNF-36)
 resource "aws_kms_key" "logs" {
   description             = "Chave KMS para criptografia do CloudWatch Log Group"
   deletion_window_in_days = 7
   enable_key_rotation     = true
-  tags                    = var.tags
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "EnableIAMUserPermissions"
+        Effect = "Allow"
+        Principal = {
+          AWS = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
+        }
+        Action   = "kms:*"
+        Resource = "*"
+      },
+      {
+        Sid    = "AllowCloudWatchLogs"
+        Effect = "Allow"
+        Principal = {
+          Service = "logs.${data.aws_region.current.name}.amazonaws.com"
+        }
+        Action = [
+          "kms:Encrypt*",
+          "kms:Decrypt*",
+          "kms:ReEncrypt*",
+          "kms:GenerateDataKey*",
+          "kms:Describe*"
+        ]
+        Resource = "*"
+        Condition = {
+          ArnLike = {
+            "kms:EncryptionContext:aws:logs:arn" = "arn:aws:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/ec2/${var.project_name}/${var.environment}/*"
+          }
+        }
+      }
+    ]
+  })
+
+  tags = var.tags
 }
 
 # 1. CloudWatch Log Group com retenção de 30 dias e criptografia KMS (RNF-36)

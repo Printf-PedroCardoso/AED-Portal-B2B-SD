@@ -11,15 +11,15 @@ Este diretório contém a especificação completa e modularizada da infraestrut
 ├── README.md                      # Este guia de referência e execução
 ├── scripts/
 │   ├── user_data_app.sh           # Bootstrap das VMs de aplicação (INF-12)
-│   └── user_data_msg.sh           # Bootstrap da VM de mensageria (INF-05, INF-12)
+│   └── user_data_msg.sh           # Bootstrap da VM de mensageria e Redis (INF-05, INF-12)
 ├── modules/                       # Módulos reutilizáveis e desacoplados
 │   ├── network/                   # VPC, Subnets Multi-AZ, IGW, NAT GW (INF-01)
 │   ├── security/                  # SGs sem porta 22 e IAM com menor privilégio (INF-02, INF-07, INF-08)
 │   ├── compute_app/               # 2x EC2 t3.large Ubuntu 22.04 ativo-ativo (INF-04)
-│   ├── compute_msg/               # 1x EC2 t3.large Redpanda rp-2 dedicado (INF-05)
+│   ├── compute_msg/               # 1x EC2 t3.large Redpanda rp-2 + Redis compartilhado (INF-05)
 │   ├── rds/                       # PostgreSQL 16 Multi-AZ (INF-06, RNF-38)
 │   ├── alb/                       # ALB público, health check /health/ready, TLS ACM (INF-03, RNF-16)
-│   ├── secrets/                   # Segredos no AWS Secrets Manager e rotação (RES-13, RNF-19, RNF-25)
+│   ├── secrets/                   # Segredos no AWS Secrets Manager: DB, JWT, Redpanda e Redis (RES-13, RNF-19, RNF-25)
 │   ├── observability/             # CloudWatch Logs 30 dias KMS, Alarms e WAF (RNF-22, RNF-33, RNF-35, RNF-36)
 │   ├── ecr/                       # Repositórios ECR com scan e tags imutáveis (INF-09)
 │   └── budgets/                   # Alerta de orçamento a 80% de US$ 500 (INF-10, RES-03)
@@ -35,11 +35,11 @@ Este diretório contém a especificação completa e modularizada da infraestrut
 
 | Requisito | Descrição | Recurso Terraform | Módulo |
 |---|---|---|---|
-| **INF-01** | VPC e Sub-redes Públicas/Privadas em ≥ 2 AZs | `aws_vpc`, `aws_subnet` (6 subnets em `us-east-1a`/`b`) | `modules/network` |
+| **INF-01** | VPC e Sub-redes Públicas/Privadas em ≥ 2 AZs | `aws_vpc`, `aws_subnet` (6 subnets em `us-east-2a`/`b`, AZs dinâmicas) | `modules/network` |
 | **INF-02** | Security Groups dedicados sem porta 22 | `aws_security_group` (`alb_sg`, `app_sg`, `msg_sg`, `rds_sg`) | `modules/security` |
 | **INF-03** | ALB com health check `/health/ready` e HTTP->HTTPS | `aws_lb`, `aws_lb_target_group`, `aws_lb_listener` | `modules/alb` |
 | **INF-04** | 2 EC2 `t3.large` Ubuntu 22.04 gp3 50 GB em AZs distintas | `aws_instance` (2x), `aws_lb_target_group_attachment` | `modules/compute_app` |
-| **INF-05** | 1 EC2 `t3.large` dedicada para Redpanda `rp-2` | `aws_instance` (1x) em sub-rede privada | `modules/compute_msg` |
+| **INF-05** | 1 EC2 `t3.large` para Redpanda `rp-2` e Redis compartilhado (`6379`) | `aws_instance` (1x) em sub-rede privada com SG `msg_sg` | `modules/compute_msg` |
 | **INF-06** | PostgreSQL 16 RDS Multi-AZ sem acesso público | `aws_db_instance` (multi_az = true, gp3 50 GB auto-scale) | `modules/rds` |
 | **INF-07** | Acesso administrativo exclusivo via AWS SSM | `aws_iam_role_policy_attachment` (SSM Core, sem SSH) | `modules/security` |
 | **INF-08** | IAM com privilégio mínimo (sem `*:*`) | `aws_iam_policy` (escopo restrito a segredos/ECR/logs) | `modules/security` |
@@ -55,6 +55,12 @@ Este diretório contém a especificação completa e modularizada da infraestrut
 1. **Terraform CLI:** Versão $\ge$ 1.7.0 instalada (`terraform version`).
 2. **AWS CLI v2:** Configurada com credenciais ativas (`aws sts get-caller-identity`).
 3. **Permissões IAM:** Usuário ou role com privilégios para criar recursos de rede, computação, RDS, Secrets Manager, CloudWatch e IAM.
+4. **Região e Ajustes Validados em Deploy Real:**
+   - **Região (`us-east-2` — Ohio):** adotada devido à restrição de Service Control Policy (SCP) da organização AWS, mantendo a mesma tabela de preços de `us-east-1` e AZs derivadas dinamicamente (`<região>a` e `<região>b`).
+   - **Descoberta de AMI via SSM:** `compute_app` e `compute_msg` obtêm a AMI oficial do Ubuntu 22.04 LTS via `data "aws_ssm_parameter"` (`/aws/service/canonical/ubuntu/server/22.04/stable/current/amd64/hvm/ebs-gp2/ami-id`), com variável opcional `ami_id` para override explícito.
+   - **Associação WAF (`enable_waf`):** controlada por flag booleana em `modules/alb` para evitar erro de `count` dependente de ARN conhecido apenas após o `apply`.
+   - **KMS para CloudWatch Logs:** `modules/observability` declara *key policy* explícita autorizando `logs.<região>.amazonaws.com` a criptografar os Log Groups.
+   - **RDS PostgreSQL 16:** utiliza `engine_version = "16"` para seleção automática da versão *minor* suportada mais recente pela AWS.
 
 ---
 

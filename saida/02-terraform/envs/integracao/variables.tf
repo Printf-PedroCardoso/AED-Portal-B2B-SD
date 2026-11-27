@@ -1,7 +1,7 @@
 variable "aws_region" {
   type        = string
-  description = "Região da AWS (RES-02: us-east-1)"
-  default     = "us-east-1"
+  description = "Região da AWS permitida pela SCP da conta (us-east-2)"
+  default     = "us-east-2"
 }
 
 variable "project_name" {
@@ -38,4 +38,10 @@ variable "alert_email" {
   type        = string
   description = "E-mail de alerta para monitoramento e orçamento"
   default     = "integracao-ops@portalb2b.local"
+}
+
+variable "ami_id" {
+  type        = string
+  description = "ID explícito da AMI Ubuntu 22.04 LTS (opcional; se vazio, busca via SSM Parameter Store)"
+  default     = ""
 }

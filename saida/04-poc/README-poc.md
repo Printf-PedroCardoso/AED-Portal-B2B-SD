@@ -69,6 +69,7 @@ make test
 | **PostgreSQL Réplica** | `localhost:5433` | Réplica em streaming síncrono (somente leitura) | RDS Multi-AZ Standby |
 | **Redpanda Kafka API** | `localhost:19092` | Cluster de mensageria compatível com Kafka | Cluster Redpanda distribuído |
 | **Schema Registry** | `http://localhost:18081` | Validação de contratos JSON Schema | Redpanda Schema Registry |
+| **Redis (Denylist)** | `localhost:6379` | Denylist de revogação de tokens no logout (AOF, 256 MB) | Container Redis na EC2 `compute_msg` (`msg_sg`) |
 | **PgAdmin 4** | `http://127.0.0.1:5050` | Gestão visual do banco (restrito a localhost) | SSM Port Forwarding |
 | **Kafka UI** | `http://127.0.0.1:8090` | Gestão do cluster e tópicos (restrito a localhost) | SSM Port Forwarding |
 | **Uptime Kuma** | `http://127.0.0.1:3001` | Monitoramento de disponibilidade | SSM Port Forwarding |

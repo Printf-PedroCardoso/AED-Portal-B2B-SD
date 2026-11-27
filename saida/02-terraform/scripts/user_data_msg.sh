@@ -60,13 +60,15 @@ echo "==> [5/6] Instalando utilitário rpk (Redpanda CLI) oficial..."
 curl -fsSL https://packages.redpanda.com/redpanda/install.sh | bash || true
 apt-get install -y redpanda-rpk || true
 
-echo "==> [6/6] Ajustando otimizações de kernel para Redpanda..."
+echo "==> [6/6] Ajustando otimizações de kernel para Redpanda e Redis..."
 sysctl -w vm.max_map_count=262144 || true
 sysctl -w fs.file-max=500000 || true
+sysctl -w vm.overcommit_memory=1 || true
 echo "vm.max_map_count=262144" >> /etc/sysctl.conf
 echo "fs.file-max=500000" >> /etc/sysctl.conf
+echo "vm.overcommit_memory=1" >> /etc/sysctl.conf
 
-mkdir -p /opt/redpanda/data
-chown -R ubuntu:ubuntu /opt/redpanda
+mkdir -p /opt/redpanda/data /opt/redis/data
+chown -R ubuntu:ubuntu /opt/redpanda /opt/redis
 
 echo "==> Bootstrap de mensageria concluído com sucesso em $(date -u)!"

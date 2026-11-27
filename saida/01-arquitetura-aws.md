@@ -2,7 +2,7 @@
 **Versão:** 1.0  
 **Data:** 2026-10-22  
 **Status:** Aprovado para Implementação e Validação  
-**Ambiente Alvo:** AWS (`us-east-1`)  
+**Ambiente Alvo:** AWS (`us-east-2` — Ohio, conforme restrição de SCP da conta AWS; mesma tabela de preços de `us-east-1`)  
 **Autor:** Arquiteto(a) de Nuvem Sênior (AWS / DevOps / Sistemas Distribuídos)
 
 ---
@@ -15,7 +15,7 @@ O **Portal B2B Distribuído** é uma plataforma corporativa projetada para conec
 - **Desacoplamento e Assincronismo:** Comunicação inter-serviços baseada em eventos Kafka através do cluster Redpanda, eliminando acoplamento temporal e chamadas síncronas em cascata.
 - **Alta Disponibilidade e Resiliência:** Arquitetura ativa-ativa com distribuição em múltiplas Zonas de Disponibilidade (Multi-AZ) na AWS, suportando falhas isoladas de instâncias de aplicação, nós de mensageria ou banco de dados sem indisponibilidade de serviço.
 - **Segurança em Profundidade:** Ausência total de acesso administrativo direto via SSH (porta 22 bloqueada), isolamento estrito de rede em sub-redes privadas, segregação de banco por schemas e roles DML de privilégio mínimo, inspeção WAF na borda e gestão centralizada de segredos via AWS Secrets Manager.
-- **Eficiência Financeira:** Conformidade estrita com o teto orçamentário mensal de US$ 500 para ambientes ativos em `us-east-1`.
+- **Eficiência Financeira:** Conformidade estrita com o teto orçamentário mensal de US$ 500 para ambientes ativos em `us-east-2` (mesma tabela de preços de `us-east-1`).
 
 ### 1.2 Atores e Domínios do Sistema
 O sistema atende quatro perfis de usuários humanos e um ator de processamento autônomo:
@@ -31,7 +31,7 @@ O sistema atende quatro perfis de usuários humanos e um ator de processamento a
 
 ### 2.1 Diagrama de Infraestrutura AWS (Visão Física e de Rede)
 
-A topologia de rede provisionada na região `us-east-1` utiliza uma Virtual Private Cloud (VPC) dedicada subdividida em sub-redes públicas e privadas distribuídas estrategicamente entre duas Zonas de Disponibilidade (`us-east-1a` e `us-east-1b`).
+A topologia de rede provisionada na região `us-east-2` (Ohio) utiliza uma Virtual Private Cloud (VPC) dedicada subdividida em sub-redes públicas e privadas distribuídas estrategicamente entre duas Zonas de Disponibilidade derivadas dinamicamente da região (`us-east-2a` e `us-east-2b`).
 
 ```mermaid
 flowchart TB
@@ -39,18 +39,18 @@ flowchart TB
     Client["Clientes B2B (Web / API)"]
   end
 
-  subgraph AWS["AWS Cloud (Região us-east-1)"]
+  subgraph AWS["AWS Cloud (Região us-east-2)"]
     WAF["AWS WAF (Regras Gerenciadas)"]
     R53["Amazon Route 53 (DNS / Alias)"]
 
     subgraph VPC["VPC 10.0.0.0/16 (portal-b2b-vpc)"]
       
       subgraph PublicSubnets["Sub-redes Públicas (Ingresso e Saída)"]
-        subgraph SubnetPubA["Subnet Pública 1 (us-east-1a) - 10.0.1.0/24"]
+        subgraph SubnetPubA["Subnet Pública 1 (us-east-2a) - 10.0.1.0/24"]
           ALB_A["ALB Nó A (Portas 80/443)"]
           NAT_A["NAT Gateway A"]
         end
-        subgraph SubnetPubB["Subnet Pública 2 (us-east-1b) - 10.0.2.0/24"]
+        subgraph SubnetPubB["Subnet Pública 2 (us-east-2b) - 10.0.2.0/24"]
           ALB_B["ALB Nó B (Portas 80/443)"]
         end
       end
@@ -60,26 +60,26 @@ flowchart TB
       NAT_A <--> IGW
 
       subgraph PrivateAppSubnets["Sub-redes Privadas de Aplicação"]
-        subgraph SubnetAppA["Subnet Privada App 1 (us-east-1a) - 10.0.10.0/24"]
+        subgraph SubnetAppA["Subnet Privada App 1 (us-east-2a) - 10.0.10.0/24"]
           EC2_APP1["EC2 app1 (t3.large)\n- Nginx Reverse Gateway (8080)\n- 9 Microsserviços FastAPI (8101-8109)\n- 7 Front-ends React/Vite (Nginx)\n- Redpanda Broker rp-0 (19092)"]
         end
 
-        subgraph SubnetAppB["Subnet Privada App 2 (us-east-1b) - 10.0.11.0/24"]
+        subgraph SubnetAppB["Subnet Privada App 2 (us-east-2b) - 10.0.11.0/24"]
           EC2_APP2["EC2 app2 (t3.large)\n- Nginx Reverse Gateway (8080)\n- 9 Microsserviços FastAPI (8101-8109)\n- 7 Front-ends React/Vite (Nginx)\n- Redpanda Broker rp-1 (19092)"]
         end
       end
 
       subgraph PrivateMsgSubnet["Sub-rede Privada de Mensageria"]
-        subgraph SubnetMsgA["Subnet Privada Msg (us-east-1a) - 10.0.20.0/24"]
-          EC2_MSG["EC2 mensageria (t3.large)\n- Redpanda Broker rp-2 (19092)\n- Schema Registry Embutido (18081)"]
+        subgraph SubnetMsgA["Subnet Privada Msg (us-east-2a) - 10.0.20.0/24"]
+          EC2_MSG["EC2 mensageria (t3.large)\n- Redpanda Broker rp-2 (19092)\n- Schema Registry Embutido (18081)\n- Redis Denylist (6379)"]
         end
       end
 
       subgraph PrivateDBSubnets["Sub-redes Privadas de Banco de Dados"]
-        subgraph SubnetDbA["Subnet DB 1 (us-east-1a) - 10.0.30.0/24"]
+        subgraph SubnetDbA["Subnet DB 1 (us-east-2a) - 10.0.30.0/24"]
           RDS_PRI[("RDS PostgreSQL 16 (Primário)\n- Read/Write\n- 9 Schemas Isolados\n- Storage gp3 Criptografado")]
         end
-        subgraph SubnetDbB["Subnet DB 2 (us-east-1b) - 10.0.31.0/24"]
+        subgraph SubnetDbB["Subnet DB 2 (us-east-2b) - 10.0.31.0/24"]
           RDS_STB[("RDS PostgreSQL 16 (Standby Multi-AZ)\n- Replicação Síncrona Física\n- Failover Automático")]
         end
       end
@@ -109,8 +109,8 @@ flowchart TB
 
   %% Quórum do Redpanda
   EC2_APP1 <-->|Raft / Kafka 19092| EC2_APP2
-  EC2_APP1 <-->|Raft / Kafka 19092| EC2_MSG
-  EC2_APP2 <-->|Raft / Kafka 19092| EC2_MSG
+  EC2_APP1 <-->|Raft / Kafka 19092 + Redis 6379| EC2_MSG
+  EC2_APP2 <-->|Raft / Kafka 19092 + Redis 6379| EC2_MSG
 
   %% Conexão ao Banco de Dados
   EC2_APP1 -->|Porta 5432 - TLS| RDS_PRI
@@ -250,6 +250,15 @@ sequenceDiagram
 - **Contexto:** Eliminar a superfície de ataque de instâncias públicas e portas SSH abertas na internet.
 - **Decisão:** Bloquear categoricamente a porta 22 em todos os Security Groups. O acesso shell e o encaminhamento de portas (*port forwarding*) para ferramentas administrativas (PgAdmin na 5050, Kafka UI na 8090 e Uptime Kuma na 3001) é realizado unicamente via AWS Systems Manager Session Manager autenticado via IAM/AWS CLI.
 
+### ADR-08: Redis Compartilhado na EC2 `compute_msg` — Denylist de Tokens (Identity-Service)
+- **Status:** Aprovado (Demanda da Equipe A / Issue #2, conforme RES-03, RES-06, INF-02, RNF-04)
+- **Contexto:** O `usuarios-service` (Identity-Service) passou a utilizar Redis (`redis:7.4.6-alpine`, `maxmemory 256mb`, AOF) para manter a denylist de revogação imediata de tokens no logout. Como a camada de aplicação roda em ativo-ativo (`app1` e `app2`), o Redis precisa ser compartilhado entre as duas instâncias para evitar inconsistência de estado (logout no `app1` não invalidando token no `app2`).
+- **Alternativas Avaliadas:**
+  1. *Redis local em `app1`:* Violaria o RNF-04 (derrubar `app1` no teste de caos indisponibilizaria o Redis para a `app2`).
+  2. *Amazon ElastiCache gerenciado:* Acrescentaria custo mensal recorrente por ambiente, pressionando o teto orçamentário de US$ 500 (RES-03).
+  3. *Container Redis na EC2 `compute_msg`:* Custo adicional zero, aproveita a folga da `t3.large` de mensageria, mantém a independência das quedas de `app1`/`app2` e isola o acesso via regra explícita na porta `6379` no `msg_sg` apenas para `app_sg`, com senha gerenciada no AWS Secrets Manager (`portal-b2b/<ambiente>/redis`).
+- **Decisão:** Executar o container Redis compartilhado na EC2 `compute_msg` (`rp-2`). Trade-off aceito e documentado (análogo à PA-01): indisponibilidade total da VM `compute_msg` afeta a consulta à denylist até a restauração da instância, com impacto mitigado pelo TTL curto dos access tokens (15 min — RNF-17).
+
 ---
 
 ## 4. Mapeamento de Requisitos para Recursos AWS
@@ -258,7 +267,7 @@ A tabela abaixo estabelece o mapeamento rastreável entre os identificadores do 
 
 | ID Requisito | Tipo de Requisito | Recurso AWS Concreto | Módulo Terraform | Descrição / Configuração Implementada |
 |---|---|---|---|---|
-| **INF-01** | Rede e Topologia | `aws_vpc`, `aws_subnet`, `aws_route_table`, `aws_nat_gateway`, `aws_eip` | `modules/network` | VPC 10.0.0.0/16 com 2 subnets públicas e 4 privadas distribuídas em 2 AZs (`us-east-1a`, `us-east-1b`). |
+| **INF-01** | Rede e Topologia | `aws_vpc`, `aws_subnet`, `aws_route_table`, `aws_nat_gateway`, `aws_eip` | `modules/network` | VPC 10.0.0.0/16 com 2 subnets públicas e 4 privadas distribuídas em 2 AZs dinâmicas (`us-east-2a`, `us-east-2b`). |
 | **INF-02** | Segurança de Rede | `aws_security_group`, `aws_security_group_rule` | `modules/security` | SGs específicos (`alb_sg`, `app_sg`, `msg_sg`, `rds_sg`). Nenhuma porta 22 aberta. RDS só aceita tráfego da `app_sg`. |
 | **INF-03** | Balanceamento e Borda | `aws_lb`, `aws_lb_listener`, `aws_lb_target_group`, `aws_route53_record` | `modules/alb` | ALB com listener 443 (certificado ACM), redirecionamento 80->443, health check profundo em `/health/ready` e DNS Route 53. |
 | **INF-04** | Computação Aplicação | `aws_instance` (2x), `aws_ebs_volume` | `modules/compute_app` | 2 instâncias `t3.large` em subnets privadas de AZs distintas, gp3 50 GB criptografado por KMS, registradas no Target Group. |
@@ -288,7 +297,7 @@ A tabela abaixo estabelece o mapeamento rastreável entre os identificadores do 
 A estratégia de segurança de rede adota a política de "zero confiança" (*zero trust*) interna:
 - **Camada Pública (ALB):** O `alb_sg` aceita exclusivamente tráfego de entrada nas portas 80 e 443 originado da internet (`0.0.0.0/0`). O tráfego de saída é restrito às portas 8080 das instâncias de aplicação.
 - **Camada de Aplicação (`app_sg`):** Não possui endereço IP público. O tráfego de entrada na porta 8080 é restrito à origem do `alb_sg`. Comunicação inter-broker e inter-serviços na porta 19092 é permitida exclusivamente entre `app_sg` e `msg_sg`. Tráfego de saída é liberado via NAT Gateway apenas para serviços AWS e atualizações de pacotes.
-- **Camada de Mensageria (`msg_sg`):** Aceita conexões na porta 19092 e 18081 unicamente do `app_sg` e de si mesma.
+- **Camada de Mensageria (`msg_sg`):** Aceita conexões nas portas 19092 (Kafka/Redpanda), 18081 (Schema Registry) e 6379 (Redis compartilhado para denylist do Identity-Service) unicamente originadas do `app_sg`.
 - **Camada de Dados (`rds_sg`):** Bloqueia categoricamente qualquer conexão externa. Aceita conexões na porta 5432 unicamente originadas das instâncias com o `app_sg`.
 - **Eliminação da Porta 22:** Nenhuma regra de Security Group autoriza a porta 22 (SSH). Todo o gerenciamento de instâncias ocorre por túnel TLS via AWS Systems Manager.
 
@@ -301,7 +310,7 @@ A estratégia de segurança de rede adota a política de "zero confiança" (*zer
 - Nenhuma chave de acesso estática (`AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`) é gravada em disco, arquivos de configuração ou variáveis de ambiente.
 
 ### 5.3 Criptografia em Repouso e em Trânsito
-- **Em Repouso:** Volumes EBS raiz e de dados utilizam criptografia `gp3` gerenciada por chave AWS KMS. A instância RDS PostgreSQL utiliza criptografia de armazenamento via KMS. Os Log Groups do CloudWatch possuem criptografia ativada.
+- **Em Repouso:** Volumes EBS raiz e de dados utilizam criptografia `gp3` gerenciada por chave AWS KMS. A instância RDS PostgreSQL utiliza criptografia de armazenamento via KMS. Os Log Groups do CloudWatch possuem criptografia KMS ativada com *key policy* explícita autorizando o serviço `logs.<região>.amazonaws.com`.
 - **Em Trânsito:** O tráfego externo cliente-ALB utiliza TLS 1.2 ou 1.3 obrigatório com cipher suites seguras. A comunicação das aplicações com o RDS utiliza `sslmode=require`. O tráfego entre brokers Redpanda e clientes Kafka utiliza criptografia TLS e autenticação SASL/SCRAM-SHA-256.
 
 ### 5.4 Proteção de Ferramentas Administrativas
@@ -316,7 +325,7 @@ aws ssm start-session --target <instance-id> \
 - **Minimização de Dados:** Apenas nome e e-mail corporativo de usuários são armazenados no schema `usuarios`.
 - **Sanitização de Logs:** Filtros no formatador JSON de logs suprimem senhas, tokens de autorização e e-mails de clientes.
 - **Anonimização:** O `usuarios-service` implementa o endpoint `POST /api/v1/usuarios/{id}/anonimizar`, que substitui dados pessoais por identificadores irreconhecíveis (*hash* irreversível), preservando a consistência transacional do histórico de compras.
-- **Tratamento Geográfico:** Em ambiente de homologação/PoC na região `us-east-1`, utilizam-se dados puramente sintéticos (conforme D-08).
+- **Tratamento Geográfico:** Em ambiente de homologação/PoC na região `us-east-2` (Ohio), utilizam-se dados puramente sintéticos (conforme D-08).
 
 ---
 
@@ -445,9 +454,9 @@ flowchart TD
 
 ---
 
-## 8. Estimativa Detalhada de Custo Mensal (AWS `us-east-1`)
+## 8. Estimativa Detalhada de Custo Mensal (AWS `us-east-2`)
 
-A estimativa considera operação contínua (730 horas/mês) na região de menor custo (`us-east-1`), projetada para rigorosa conformidade com o teto de **US$ 500/mês** (RES-03).
+A estimativa considera operação contínua (730 horas/mês) na região `us-east-2` (Ohio — mesma tabela de preços de `us-east-1`, adotada conforme SCP da conta AWS), projetada para rigorosa conformidade com o teto de **US$ 500/mês** (RES-03).
 
 ### 8.1 Tabela de Custos Detalhada por Componente
 
@@ -460,7 +469,7 @@ A estimativa considera operação contínua (730 horas/mês) na região de menor
 | **Armazenamento RDS** | Armazenamento gp3 Multi-AZ 50 GB | 1 | US$ 11,50 (US$ 0,23/GB Multi-AZ) | US$ 11,50 | Espaço inicial com expansão automática. |
 | **RDS Backups** | Armazenamento de Backup Adicional | 50 GB | US$ 0,095/GB | US$ 4,75 | Retenção contínua de 7 dias (além do free tier de storage). |
 | **Load Balancer (ALB)** | Application Load Balancer + LCUs básicas | 1 | US$ 22,50 (base + 1 LCU) | US$ 22,50 | Tráfego web com SSL offloading. |
-| **NAT Gateway** | 1 NAT Gateway em `us-east-1a` + Processamento de Dados | 1 | US$ 32,85 (base) + US$ 9,00 (dados) | US$ 41,85 | Premissa PA-01: 1 NAT compartilhado em ambiente controlado. |
+| **NAT Gateway** | 1 NAT Gateway em `us-east-2a` + Processamento de Dados | 1 | US$ 32,85 (base) + US$ 9,00 (dados) | US$ 41,85 | Premissa PA-01: 1 NAT compartilhado em ambiente controlado. |
 | **AWS Secrets Manager** | Segredos armazenados + Requisições de API | 10 segredos | US$ 0,40 / segredo | US$ 4,50 | Segredos por ambiente e credenciais de banco. |
 | **Amazon CloudWatch** | Logs ingeridos (10 GB) + Métricas + Alarmes | Diversos | US$ 0,50/GB logs + US$ 0,10/alarme | US$ 12,00 | 30 dias de retenção com expiração automática. |
 | **AWS WAF** | Web ACL + 2 Regras Gerenciadas + Requisições | 1 Web ACL | US$ 5,00 (ACL) + US$ 2,00 (regras) + US$ 6,00 | US$ 13,00 | Inspeção na borda contra injeções e bots. |
@@ -488,7 +497,7 @@ A estimativa considera operação contínua (730 horas/mês) na região de menor
 
 Conforme regras **R1** e **R2**, todas as definições operacionais não explicitadas no documento original foram consolidadas como premissas formais:
 
-- **PA-01:** Utilização de um único NAT Gateway em `us-east-1a` para roteamento de saída das sub-redes privadas em ambientes de laboratório, integração e homologação, garantindo a permanência do custo total abaixo de US$ 500/mês (RES-03). Em ambiente de produção estrito com expansão orçamentária, um segundo NAT Gateway em `us-east-1b` poderá ser ativado.
+- **PA-01:** Utilização de um único NAT Gateway em `us-east-2a` para roteamento de saída das sub-redes privadas em ambientes de laboratório, integração e homologação, garantindo a permanência do custo total abaixo de US$ 500/mês (RES-03). Em ambiente de produção estrito com expansão orçamentária, um segundo NAT Gateway em `us-east-2b` poderá ser ativado.
 - **PA-02:** A instância do RDS PostgreSQL Multi-AZ é provisionada no tipo `db.t4g.medium` (arquitetura AWS Graviton2, 2 vCPU, 4 GB RAM) oferecendo excelente relação custo/benefício, suporte a até 100 conexões simultâneas e latência reduzida.
 - **PA-03:** O roteamento de DNS público é implementado no Amazon Route 53 utilizando registros de Alias (tipo A) vinculados diretamente ao DNS estável do Application Load Balancer (ALB).
 - **PA-04:** Os 7 front-ends estáticos React/Vite são compilados em builds multi-estágio e empacotados em imagens com Nginx Alpine, executando localmente dentro das instâncias EC2 e servidos através dos subcaminhos oficiais sob o gateway reverso.

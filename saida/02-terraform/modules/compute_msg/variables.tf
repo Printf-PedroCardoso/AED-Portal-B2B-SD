@@ -9,6 +9,12 @@ variable "project_name" {
   default     = "portal-b2b"
 }
 
+variable "ami_id" {
+  type        = string
+  description = "ID explícito da AMI Ubuntu 22.04 LTS (opcional; se vazio, busca via SSM Parameter Store)"
+  default     = ""
+}
+
 variable "instance_type" {
   type        = string
   description = "Tipo da instância EC2 (RES-11: t3.large)"

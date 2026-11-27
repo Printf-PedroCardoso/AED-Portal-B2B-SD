@@ -42,6 +42,12 @@ variable "certificate_arn" {
   default     = ""
 }
 
+variable "enable_waf" {
+  type        = bool
+  description = "Habilita a associação da Web ACL do AWS WAF ao ALB (RNF-22)"
+  default     = true
+}
+
 variable "waf_web_acl_arn" {
   type        = string
   description = "ARN da Web ACL do AWS WAF para associar ao ALB (RNF-22)"

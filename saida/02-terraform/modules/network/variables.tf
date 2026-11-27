@@ -17,8 +17,8 @@ variable "vpc_cidr" {
 
 variable "availability_zones" {
   type        = list(string)
-  description = "Lista de no mínimo 2 Zonas de Disponibilidade (AZs)"
-  default     = ["us-east-1a", "us-east-1b"]
+  description = "Lista de no mínimo 2 Zonas de Disponibilidade (AZs). Se vazia, usa <região>a e <região>b automaticamente."
+  default     = []
 }
 
 variable "public_subnet_cidrs" {

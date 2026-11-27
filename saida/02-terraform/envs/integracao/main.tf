@@ -108,6 +108,7 @@ module "compute_app" {
   source                = "../../modules/compute_app"
   environment           = local.environment
   project_name          = var.project_name
+  ami_id                = var.ami_id
   subnet_ids            = module.network.private_app_subnet_ids
   security_group_ids    = [module.security.app_security_group_id]
   iam_instance_profile  = module.security.ec2_instance_profile_name
@@ -121,6 +122,7 @@ module "compute_msg" {
   source                = "../../modules/compute_msg"
   environment           = local.environment
   project_name          = var.project_name
+  ami_id                = var.ami_id
   subnet_id             = module.network.private_msg_subnet_id
   security_group_ids    = [module.security.msg_security_group_id]
   iam_instance_profile  = module.security.ec2_instance_profile_name

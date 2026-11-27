@@ -95,7 +95,7 @@ aws configure
 O prompt fará quatro perguntas:
 1. `AWS Access Key ID [None]:` Cole o seu Access Key ID criado no passo 2.
 2. `AWS Secret Access Key [None]:` Cole a sua Secret Access Key.
-3. `Default region name [None]:` Digite `us-east-1` (Região Virgínia do Norte — conforme requisito `RES-02`).
+3. `Default region name [None]:` Digite `us-east-2` (Região Ohio — permitida pela SCP da conta AWS, com a mesma tabela de preços de `us-east-1`).
 4. `Default output format [None]:` Digite `json`.
 
 **Como testar se funcionou:**
@@ -202,7 +202,7 @@ cp terraform.tfvars.example terraform.tfvars
 ```
 Abra o arquivo `terraform.tfvars` em seu editor favorito (VS Code, Nano ou Vim) e defina senhas seguras para o banco de dados e JWT:
 ```hcl
-aws_region        = "us-east-1"
+aws_region        = "us-east-2"
 project_name      = "portal-b2b"
 domain_name       = "integracao.b2b.local"
 db_admin_password = "MinhaSenhaSuperForteDB123!#"
@@ -371,7 +371,7 @@ Abaixo listamos as mensagens de erro mais frequentes enfrentadas por quem está 
 
 ### Erro 6: `Error: InvalidParameterValue: The parameter group family does not match`
 - **O que significa:** O Parameter Group do RDS configurado no Terraform pertence a uma versão diferente da engine informada.
-- **Causa típica:** Tentar usar uma família `postgres15` com uma instância configurada para `engine_version = "16.3"`.
+- **Causa típica:** Tentar usar uma família `postgres15` com uma instância configurada para `engine_version = "16"` (ou fixar uma versão *minor* descontinuada pela AWS, como `"16.3"`).
 - **Solução:**
   No arquivo `modules/rds/main.tf`, assegure-se de que a família seja `postgres16`:
   ```hcl

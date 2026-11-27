@@ -41,12 +41,12 @@ resource "aws_db_parameter_group" "this" {
 resource "aws_db_instance" "this" {
   identifier                 = "${var.project_name}-${var.environment}-rds"
   engine                     = "postgres"
-  engine_version             = "16.3"
+  engine_version             = "16"
   instance_class             = var.db_instance_class
-  multi_az                   = true  # INF-06: 2 servidores (primário + standby)
-  publicly_accessible        = false # INF-06: sem acesso público
-  storage_encrypted          = true  # INF-06: criptografia de storage
-  storage_type               = "gp3"
+  multi_az                   = var.multi_az # INF-06: 2 servidores (primário + standby)
+  publicly_accessible        = false        # INF-06: sem acesso público
+  storage_encrypted          = true         # INF-06: criptografia de storage
+  storage_type               = var.storage_type
   allocated_storage          = var.allocated_storage       # INF-06: 50 GB inicial
   max_allocated_storage      = var.max_allocated_storage   # INF-06: expansão automática até 200 GB
   backup_retention_period    = var.backup_retention_period # INF-06: 7 dias

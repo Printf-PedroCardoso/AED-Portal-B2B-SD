@@ -82,3 +82,25 @@ resource "aws_secretsmanager_secret_version" "redpanda" {
     mechanism      = "SCRAM-SHA-256"
   })
 }
+
+# 4. Segredo do Redis compartilhado (denylist de tokens do Identity-Service - RNF-19, RES-13)
+resource "random_password" "redis_password" {
+  length  = 32
+  special = false
+}
+
+resource "aws_secretsmanager_secret" "redis" {
+  name                    = "${var.project_name}/${var.environment}/redis"
+  description             = "Credenciais de acesso ao Redis compartilhado (denylist Identity-Service)"
+  recovery_window_in_days = 0
+
+  tags = var.tags
+}
+
+resource "aws_secretsmanager_secret_version" "redis" {
+  secret_id = aws_secretsmanager_secret.redis.id
+  secret_string = jsonencode({
+    password = random_password.redis_password.result
+    port     = 6379
+  })
+}

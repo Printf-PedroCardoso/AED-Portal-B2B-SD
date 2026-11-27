@@ -25,6 +25,10 @@ TOPICS=(
   "solicitacao_frete_criada"
   "cotacao_recebida"
   "frete_selecionado"
+  # Tópicos de governança e segurança do Identity-Service (issue #2)
+  "tenant_bloqueado"
+  "usuario_bloqueado"
+  "sessao_comprometida"
 )
 
 DLT_TOPICS=(
@@ -49,8 +53,14 @@ for topic in "${TOPICS[@]}"; do
       --partitions "$PARTITIONS" \
       --replicas "$REPLICATION" \
       --topic-config retention.ms=604800000 || true # RNF-43: 7 dias
+  elif command -v docker &> /dev/null && docker ps 2>/dev/null | grep -q portal-b2b-rp-0; then
+    docker exec portal-b2b-rp-0 rpk topic create "$topic" \
+      --brokers rp-0:9092 \
+      --partitions "$PARTITIONS" \
+      --replicas "$REPLICATION" \
+      --topic-config retention.ms=604800000 || true
   else
-    echo "    [SIMULADO] rpk topic create $topic -p $PARTITIONS -r $REPLICATION"
+    echo "    [AVISO] rpk não encontrado localmente e container rp-0 inativo. Execute 'make infra-up' primeiro."
   fi
 done
 
@@ -62,8 +72,14 @@ for dlt in "${DLT_TOPICS[@]}"; do
       --partitions 1 \
       --replicas "$REPLICATION" \
       --topic-config retention.ms=1209600000 || true # DLT: 14 dias
+  elif command -v docker &> /dev/null && docker ps 2>/dev/null | grep -q portal-b2b-rp-0; then
+    docker exec portal-b2b-rp-0 rpk topic create "$dlt" \
+      --brokers rp-0:9092 \
+      --partitions 1 \
+      --replicas "$REPLICATION" \
+      --topic-config retention.ms=1209600000 || true
   else
-    echo "    [SIMULADO] rpk topic create $dlt -p 1 -r $REPLICATION"
+    echo "    [AVISO] DLT $dlt pendente de container ativo."
   fi
 done
 

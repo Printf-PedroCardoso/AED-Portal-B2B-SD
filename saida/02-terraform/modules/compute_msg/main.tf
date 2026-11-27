@@ -2,23 +2,15 @@
 # Módulo de Computação - Mensageria Redpanda rp-2 Dedicado - Requisito INF-05
 # ==============================================================================
 
-data "aws_ami" "ubuntu" {
-  most_recent = true
-  owners      = ["099720109477"]
-
-  filter {
-    name   = "name"
-    values = ["ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*"]
-  }
-
-  filter {
-    name   = "virtualization-type"
-    values = ["hvm"]
-  }
+# Busca dinâmica da AMI oficial mais recente do Ubuntu 22.04 LTS via SSM Parameter Store (RES-05)
+# Usa ssm:GetParameter em vez de ec2:DescribeImages para compatibilidade com SCPs restritivas
+data "aws_ssm_parameter" "ubuntu" {
+  count = var.ami_id == "" ? 1 : 0
+  name  = "/aws/service/canonical/ubuntu/server/22.04/stable/current/amd64/hvm/ebs-gp2/ami-id"
 }
 
 resource "aws_instance" "msg" {
-  ami                    = data.aws_ami.ubuntu.id
+  ami                    = var.ami_id != "" ? var.ami_id : nonsensitive(data.aws_ssm_parameter.ubuntu[0].value)
   instance_type          = var.instance_type
   subnet_id              = var.subnet_id
   vpc_security_group_ids = var.security_group_ids

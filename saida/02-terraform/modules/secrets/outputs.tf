@@ -13,6 +13,16 @@ output "redpanda_secret_arn" {
   value       = aws_secretsmanager_secret.redpanda.arn
 }
 
+output "redis_secret_arn" {
+  description = "ARN do segredo do Redis compartilhado"
+  value       = aws_secretsmanager_secret.redis.arn
+}
+
+output "redis_secret_name" {
+  description = "Nome do segredo do Redis compartilhado"
+  value       = aws_secretsmanager_secret.redis.name
+}
+
 output "database_secret_name" {
   description = "Nome do segredo de banco"
   value       = aws_secretsmanager_secret.database.name

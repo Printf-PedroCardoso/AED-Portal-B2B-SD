@@ -112,6 +112,14 @@ resource "aws_security_group" "msg" {
     security_groups = [aws_security_group.app.id]
   }
 
+  ingress {
+    description     = "Acesso ao Redis (denylist Identity-Service) originado exclusivamente das instancias de aplicacao"
+    from_port       = 6379
+    to_port         = 6379
+    protocol        = "tcp"
+    security_groups = [aws_security_group.app.id]
+  }
+
   egress {
     description = "Saida para NAT Gateway"
     from_port   = 0

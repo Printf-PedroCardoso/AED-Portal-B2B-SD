@@ -1,6 +1,6 @@
 # Exemplo de variáveis para o ambiente de produção (PROD)
 # R3: Proibido segredos reais! Preencha com valores locais antes do apply.
-aws_region        = "us-east-1"
+aws_region        = "us-east-2"
 project_name      = "portal-b2b"
 domain_name       = "portal.b2b.com.br"
 db_admin_password = "DefinaSenhaForteMasterProd123!#"

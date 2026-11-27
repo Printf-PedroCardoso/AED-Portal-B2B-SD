@@ -15,6 +15,18 @@ variable "db_instance_class" {
   default     = "db.t4g.medium"
 }
 
+variable "multi_az" {
+  type        = bool
+  description = "Habilitar implantação Multi-AZ no RDS (INF-06)"
+  default     = true
+}
+
+variable "storage_type" {
+  type        = string
+  description = "Tipo de storage EBS do RDS (gp3 ou gp2)"
+  default     = "gp3"
+}
+
 variable "database_name" {
   type        = string
   description = "Nome do banco de dados lógico inicial"
